@@ -1376,14 +1376,29 @@ QString XdgToplevelWindow::preferredColorScheme() const
 
 void XdgToplevelWindow::installAppMenu(AppMenuInterface *appMenu)
 {
+    if (m_appMenuInterface) {
+        disconnect(m_appMenuInterface, nullptr, this, nullptr);
+    }
     m_appMenuInterface = appMenu;
+    connect(appMenu, &AppMenuInterface::addressChanged, this, &XdgToplevelWindow::refreshAppMenu);
+    connect(appMenu, &QObject::destroyed, this, &XdgToplevelWindow::refreshAppMenu);
+    refreshAppMenu();
+}
 
-    auto updateMenu = [this](const AppMenuInterface::InterfaceAddress &address) {
-        updateApplicationMenuServiceName(address.serviceName);
-        updateApplicationMenuObjectPath(address.objectPath);
-    };
-    connect(m_appMenuInterface, &AppMenuInterface::addressChanged, this, updateMenu);
-    updateMenu(appMenu->address());
+void XdgToplevelWindow::setGtkAppMenu(const QString &service, const QString &path)
+{
+    m_gtkMenuService = service;
+    m_gtkMenuPath = path;
+    refreshAppMenu();
+}
+
+void XdgToplevelWindow::refreshAppMenu()
+{
+    auto address = m_appMenuInterface ? m_appMenuInterface->address() : AppMenuInterface::InterfaceAddress{};
+    if (address.serviceName.isEmpty() || address.objectPath.isEmpty()) {
+        address = {m_gtkMenuService, m_gtkMenuPath};
+    }
+    updateApplicationMenuAddress(address.serviceName, address.objectPath);
 }
 
 Gravity XdgToplevelWindow::preferredConfigureGravity() const

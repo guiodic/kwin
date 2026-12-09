@@ -29,6 +29,7 @@
 #include "virtualdesktops.h"
 #include "wayland/alphamodifier_v1.h"
 #include "wayland/appmenu.h"
+#include "wayland/gtkshell.h"
 #include "wayland/backgroundeffect_v1.h"
 #include "wayland/clientconnection.h"
 #include "wayland/colormanagement_v1.h"
@@ -241,6 +242,8 @@ void WaylandServer::registerXdgToplevelWindow(XdgToplevelWindow *window)
     if (auto menu = m_appMenuManager->appMenuForSurface(surface)) {
         window->installAppMenu(menu);
     }
+    const auto [gtkService, gtkPath] = m_gtkShell->menuAddress(surface);
+    window->setGtkAppMenu(gtkService, gtkPath);
     if (auto palette = m_paletteManager->paletteForSurface(surface)) {
         window->installPalette(palette);
     }
@@ -384,6 +387,13 @@ bool WaylandServer::init()
     connect(m_plasmaShell, &PlasmaShellInterface::surfaceCreated, this, [this](PlasmaShellSurfaceInterface *surface) {
         if (XdgToplevelWindow *window = findXdgToplevelWindow(surface->surface())) {
             window->installPlasmaShellSurface(surface);
+        }
+    });
+    m_gtkShell = new GtkShell(m_display);
+    connect(m_gtkShell, &GtkShell::menuChanged, this, [this](SurfaceInterface *surface) {
+        if (auto window = findXdgToplevelWindow(surface)) {
+            const auto [service, path] = m_gtkShell->menuAddress(surface);
+            window->setGtkAppMenu(service, path);
         }
     });
     m_appMenuManager = new AppMenuManagerInterface(m_display, m_display);

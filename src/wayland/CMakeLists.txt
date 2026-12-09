@@ -11,6 +11,7 @@ ecm_add_qtwayland_server_protocol_kde(WaylandProtocols_xml
     PRIVATE_CODE
     FILES
         ${Wayland_DATADIR}/wayland.xml
+        ${CMAKE_CURRENT_SOURCE_DIR}/gtk-shell.xml
 
         ${PLASMA_WAYLAND_PROTOCOLS_DIR}/appmenu.xml
         ${PLASMA_WAYLAND_PROTOCOLS_DIR}/dpms.xml
@@ -87,6 +88,7 @@ target_sources(kwin PRIVATE
     abstract_drop_handler.cpp
     alphamodifier_v1.cpp
     appmenu.cpp
+    gtkshell.cpp
     backgroundeffect_v1.cpp
     clientconnection.cpp
     colormanagement_v1.cpp

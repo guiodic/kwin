@@ -171,6 +171,7 @@ public:
     void maximize(MaximizeMode mode, const RectF &restore = RectF()) override;
 
     void installAppMenu(AppMenuInterface *appMenu);
+    void setGtkAppMenu(const QString &service, const QString &path);
     void installServerDecoration(ServerSideDecorationInterface *decoration);
     void installPalette(ServerSideDecorationPaletteInterface *palette);
     void installXdgDecoration(XdgToplevelDecorationV1Interface *decoration);
@@ -243,6 +244,10 @@ private:
     void updateIcon();
 
     QPointer<AppMenuInterface> m_appMenuInterface;
+    QString m_gtkMenuService;
+    QString m_gtkMenuPath;
+
+    void refreshAppMenu();
     QPointer<ServerSideDecorationPaletteInterface> m_paletteInterface;
     QPointer<ServerSideDecorationInterface> m_serverDecoration;
     QPointer<XdgToplevelDecorationV1Interface> m_xdgDecoration;

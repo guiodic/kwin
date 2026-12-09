@@ -1965,6 +1965,7 @@ protected:
     void setDesktopFileName(const QString &name);
     QString iconFromDesktopFile() const;
 
+    void updateApplicationMenuAddress(const QString &serviceName, const QString &objectPath);
     void updateApplicationMenuServiceName(const QString &serviceName);
     void updateApplicationMenuObjectPath(const QString &objectPath);
 

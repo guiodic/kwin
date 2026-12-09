@@ -3109,32 +3109,29 @@ bool Window::hasApplicationMenu() const
     return Workspace::self()->applicationMenu()->applicationMenuEnabled() && !m_applicationMenuServiceName.isEmpty() && !m_applicationMenuObjectPath.isEmpty();
 }
 
+void Window::updateApplicationMenuAddress(const QString &serviceName, const QString &objectPath)
+{
+    if (m_applicationMenuServiceName == serviceName && m_applicationMenuObjectPath == objectPath) {
+        return;
+    }
+    const bool hadMenu = hasApplicationMenu();
+    m_applicationMenuServiceName = serviceName;
+    m_applicationMenuObjectPath = objectPath;
+    Q_EMIT applicationMenuChanged();
+    const bool hasMenu = hasApplicationMenu();
+    if (hadMenu != hasMenu) {
+        Q_EMIT hasApplicationMenuChanged(hasMenu);
+    }
+}
+
 void Window::updateApplicationMenuServiceName(const QString &serviceName)
 {
-    const bool old_hasApplicationMenu = hasApplicationMenu();
-
-    m_applicationMenuServiceName = serviceName;
-
-    const bool new_hasApplicationMenu = hasApplicationMenu();
-
-    Q_EMIT applicationMenuChanged();
-    if (old_hasApplicationMenu != new_hasApplicationMenu) {
-        Q_EMIT hasApplicationMenuChanged(new_hasApplicationMenu);
-    }
+    updateApplicationMenuAddress(serviceName, m_applicationMenuObjectPath);
 }
 
 void Window::updateApplicationMenuObjectPath(const QString &objectPath)
 {
-    const bool old_hasApplicationMenu = hasApplicationMenu();
-
-    m_applicationMenuObjectPath = objectPath;
-
-    const bool new_hasApplicationMenu = hasApplicationMenu();
-
-    Q_EMIT applicationMenuChanged();
-    if (old_hasApplicationMenu != new_hasApplicationMenu) {
-        Q_EMIT hasApplicationMenuChanged(new_hasApplicationMenu);
-    }
+    updateApplicationMenuAddress(m_applicationMenuServiceName, objectPath);
 }
 
 void Window::setApplicationMenuActive(bool applicationMenuActive)

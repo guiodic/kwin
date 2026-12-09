@@ -18,6 +18,7 @@ namespace KWin
 {
 
 class AppMenuManagerInterface;
+class GtkShell;
 class ClientConnection;
 class CompositorInterface;
 class Display;
@@ -259,6 +260,7 @@ private:
     PlasmaVirtualDesktopManagementInterface *m_virtualDesktopManagement = nullptr;
     ServerSideDecorationManagerInterface *m_decorationManager = nullptr;
     OutputManagementV2Interface *m_outputManagement = nullptr;
+    GtkShell *m_gtkShell = nullptr;
     AppMenuManagerInterface *m_appMenuManager = nullptr;
     ServerSideDecorationPaletteManagerInterface *m_paletteManager = nullptr;
     IdleInterface *m_idle = nullptr;
